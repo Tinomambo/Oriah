@@ -6,7 +6,7 @@ let appConfig = {
 let supabaseBrowserClient = null;
 
 const CAPE_TOWN_STORES = [
-  {
+ {
     name: 'Woolworths SA',
     category: 'Fashion, Beauty & Pantry',
     location: 'V&A Waterfront / Canal Walk',
@@ -17,6 +17,30 @@ const CAPE_TOWN_STORES = [
     category: 'Contemporary Apparel',
     location: 'V&A Waterfront / Cavendish Square',
     url: 'https://www.zara.com/za/'
+  },
+  {
+    name: 'H&M South Africa',
+    category: 'Trendy Apparel & Basics',
+    location: 'V&A Waterfront / Canal Walk / Cavendish',
+    url: 'https://www.hm.com/za/'
+  },
+  {
+    name: 'LEGiT',
+    category: 'Women’s Fashion, Shoes & Accessories',
+    location: 'Canal Walk / Cape Town CBD / Vangate',
+    url: 'https://www.legit.co.za/'
+  },
+  {
+    name: 'Cotton On South Africa',
+    category: 'Casual Wear, Denim & Lifestyle',
+    location: 'V&A Waterfront / Canal Walk',
+    url: 'https://cottonon.com/ZA/'
+  },
+  {
+    name: 'Ackermans',
+    category: 'Value Fashion, Kids & Homeware',
+    location: 'Cape Town CBD / Canal Walk / Cape Gate',
+    url: 'https://www.ackermans.co.za/'
   },
   {
     name: 'Bash (Foschini / Markham / Sportscene)',
