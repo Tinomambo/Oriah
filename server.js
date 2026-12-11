@@ -104,26 +104,30 @@ app.post('/api/orders', async (req, res) => {
   res.status(201).json(data[0]);
 });
 
-// 4. Confirm Bus Delivery by Order ID
+// 4. Confirm Bus Delivery by Short Reference Number (or UUID fallback)
 app.patch('/api/orders/:id/confirm-delivery', async (req, res) => {
   const { bus_operator, waybill_number } = req.body;
+  const rawRef = String(req.params.id || '').trim();
 
   if (!bus_operator || !waybill_number) {
     return res.status(400).json({ error: 'Bus operator and waybill/receipt number are required.' });
   }
 
-  const { data, error } = await supabase
+  const isNumericRef = /^\d+$/.test(rawRef);
+  const query = supabase
     .from('shopper_orders')
     .update({
       bus_operator: bus_operator.trim(),
       waybill_number: waybill_number.trim(),
       delivery_confirmed: true
-    })
-    .eq('id', req.params.id)
-    .select();
+    });
+
+  const { data, error } = isNumericRef
+    ? await query.eq('reference_no', Number(rawRef)).select()
+    : await query.eq('id', rawRef).select();
 
   if (error) return res.status(500).json({ error: error.message });
-  if (!data || data.length === 0) return res.status(404).json({ error: 'Order not found.' });
+  if (!data || data.length === 0) return res.status(404).json({ error: 'Order reference not found.' });
   res.json(data[0]);
 });
 
