@@ -70,6 +70,39 @@ function updateWhatsAppLinks() {
   document.getElementById('paymentWhatsappBtn').href = buildWhatsAppUrl(payMsg);
 }
 
+// Multiple Cart Links Helpers
+function addCartLinkField(prefillUrl = '') {
+  const container = document.getElementById('cartLinksContainer');
+  const row = document.createElement('div');
+  row.style.display = 'flex';
+  row.style.gap = '8px';
+
+  const input = document.createElement('input');
+  input.type = 'url';
+  input.className = 'cart-link-input';
+  input.placeholder = 'https://www.zara.com/za/...';
+  input.value = prefillUrl;
+
+  const removeBtn = document.createElement('button');
+  removeBtn.type = 'button';
+  removeBtn.className = 'btn-outline';
+  removeBtn.style.padding = '8px 12px';
+  removeBtn.textContent = '✕';
+  removeBtn.title = 'Remove link';
+  removeBtn.addEventListener('click', () => row.remove());
+
+  row.appendChild(input);
+  row.appendChild(removeBtn);
+  container.appendChild(row);
+  return input;
+}
+
+function getCartLinks() {
+  return Array.from(document.querySelectorAll('.cart-link-input'))
+    .map((el) => el.value.trim())
+    .filter(Boolean);
+}
+
 // 1. Fee Calculator: 10% or $10 min shopping fee + $15 bus delivery fee
 function calculateFees(goodsAmount) {
   const goods = Number(goodsAmount) || 0;
@@ -111,9 +144,19 @@ function renderCapeTownStores() {
 }
 
 window.selectStoreForOrder = function (storeName, storeUrl) {
-  const catInput = document.getElementById('catalogueLink');
+  const inputs = Array.from(document.querySelectorAll('.cart-link-input'));
+  const existingUrls = inputs.map((i) => i.value.trim());
+
+  if (!existingUrls.includes(storeUrl)) {
+    const emptyInput = inputs.find((i) => !i.value.trim());
+    if (emptyInput) {
+      emptyInput.value = storeUrl;
+    } else {
+      addCartLinkField(storeUrl);
+    }
+  }
+
   const itemsBox = document.getElementById('itemsSummary');
-  if (!catInput.value) catInput.value = storeUrl;
   itemsBox.value = itemsBox.value
     ? `${itemsBox.value}\n- [${storeName}] `
     : `- [${storeName}] `;
@@ -176,10 +219,11 @@ async function handleOrderSubmit(e) {
   receiptBox.classList.remove('hidden');
   receiptBox.textContent = 'Saving your ORIAH shopping order...';
 
+  const links = getCartLinks();
   const payload = {
     customer_name: document.getElementById('customerName').value,
     customer_whatsapp: document.getElementById('customerWhatsapp').value,
-    catalogue_link: document.getElementById('catalogueLink').value,
+    catalogue_link: links.join('\n'),
     items_summary: document.getElementById('itemsSummary').value,
     goods_total: parseFloat(document.getElementById('goodsTotal').value)
   };
@@ -205,7 +249,7 @@ async function handleOrderSubmit(e) {
       `• Order Ref #: ${refNumber}`,
       `• Name: ${data.customer_name}`,
       `• Items: ${data.items_summary}`,
-      data.catalogue_link ? `• Catalogue: ${data.catalogue_link}` : null,
+      links.length > 0 ? `• Cart Links:\n  ${links.join('\n  ')}` : null,
       `• Goods Total: $${Number(data.goods_total).toFixed(2)}`,
       `• Shopping Fee (10% / $10 min): $${Number(data.shopping_fee).toFixed(2)}`,
       `• Bus Delivery: $${Number(data.bus_fee).toFixed(2)}`,
@@ -226,14 +270,14 @@ async function handleOrderSubmit(e) {
 function sendQuickWhatsAppOrder() {
   const name = document.getElementById('customerName').value || 'Customer';
   const items = document.getElementById('itemsSummary').value || '(No items entered yet)';
-  const link = document.getElementById('catalogueLink').value;
+  const links = getCartLinks();
   const { goods, shoppingFee, busFee, total } = calculateFees(document.getElementById('goodsTotal').value);
 
   const msg = [
     `Hi ORIAH! I'd like to share my Cape Town shopping list:`,
     `• Name: ${name}`,
     `• Items: ${items}`,
-    link ? `• Catalogue Link: ${link}` : null,
+    links.length > 0 ? `• Cart Links:\n  ${links.join('\n  ')}` : null,
     `• Goods Total: $${goods.toFixed(2)}`,
     `• Shopping Fee: $${shoppingFee.toFixed(2)}`,
     `• Bus Delivery: $${busFee.toFixed(2)}`,
@@ -376,6 +420,7 @@ async function init() {
   updateWhatsAppLinks();
   await loadInformalProducts();
 
+  document.getElementById('addCartLinkBtn').addEventListener('click', () => addCartLinkField());
   document.getElementById('goodsTotal').addEventListener('input', refreshFeeDisplay);
   document.getElementById('orderForm').addEventListener('submit', handleOrderSubmit);
   document.getElementById('sendOrderWhatsappBtn').addEventListener('click', sendQuickWhatsAppOrder);
