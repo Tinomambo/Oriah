@@ -126,13 +126,20 @@
           </div>
 
           <div class="form-group">
-            <label for="catalogueLink">Catalogue / Store Link (Optional)</label>
-            <input type="url" id="catalogueLink" placeholder="https://www.woolworths.co.za/..." />
+            <label>Cart / Catalogue Links from Shops (Optional)</label>
+            <div id="cartLinksContainer" style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; gap: 8px;">
+                <input type="url" class="cart-link-input" placeholder="https://www.woolworths.co.za/..." />
+              </div>
+            </div>
+            <button type="button" id="addCartLinkBtn" class="btn-outline" style="margin-top: 8px; padding: 6px 12px; font-size: 0.85rem;">
+              + Add Another Cart Link
+            </button>
           </div>
 
           <div class="form-group">
-            <label for="itemsSummary">Items, Sizes, Colors & Store Names *</label>
-            <textarea id="itemsSummary" rows="4" placeholder="e.g. 1x Woolworths Trench Coat (Size M, Beige) - $65&#10;2x Zara Perfume Set - $45" required></textarea>
+            <label for="itemsSummary">Items & Store Names *</label>
+            <textarea id="itemsSummary" rows="4" placeholder="e.g. 1x Woolworths Trench Coat - $65&#10;2x Zara Perfume Set - $45" required></textarea>
           </div>
 
           <div class="form-group">
