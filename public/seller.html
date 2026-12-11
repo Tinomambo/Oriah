@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORIAH Seller Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-brand">
+        <span class="brand-serif" style="font-size: 1.75rem; font-weight: 700; color: #946621; letter-spacing: 0.08em;">ORIAH</span>
+        <span class="badge">Seller Dashboard</span>
+      </a>
+      <div class="nav-actions">
+        <a href="/" class="btn-outline">View Customer Storefront</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <!-- Seller PIN Gate -->
+      <div id="pinGate" class="card" style="max-width: 440px; margin: 0 auto 32px;">
+        <h2 class="brand-serif" style="font-size: 1.8rem; color: var(--gold-dark); margin-bottom: 8px;">Seller Sign In</h2>
+        <p>Enter your Seller PIN to unlock informal market uploads and view customer orders.</p>
+        <form id="pinForm">
+          <div class="form-group">
+            <label for="gatePinInput">Seller PIN *</label>
+            <input type="password" id="gatePinInput" placeholder="Enter secret PIN" required />
+          </div>
+          <button type="submit" class="btn-gold" style="width: 100%;">Unlock Seller Dashboard</button>
+          <p id="pinError" style="margin-top: 10px; font-size: 0.9rem; color: #9e2a2b;"></p>
+        </form>
+      </div>
+
+      <!-- Unlocked Seller Workspace -->
+      <div id="sellerWorkspace" class="hidden">
+        <div class="grid-2" style="align-items: start;">
+          <!-- Upload Informal Shop Item -->
+          <form id="sellerForm" class="card">
+            <h2 class="brand-serif" style="font-size: 1.7rem; color: var(--gold-dark); margin-bottom: 10px;">Upload Informal Market Item</h2>
+            <p>Publish items from Cape Town's informal markets directly to the customer storefront.</p>
+
+            <div class="form-group">
+              <label for="itemTitle">Item Name *</label>
+              <input type="text" id="itemTitle" placeholder="e.g. Handcrafted Leather Crossbody Bag" required />
+            </div>
+
+            <div class="form-group">
+              <label for="marketLocation">Cape Town Market / Area *</label>
+              <input type="text" id="marketLocation" placeholder="e.g. Greenmarket Square / Wynberg / Bellville" required />
+            </div>
+
+            <div class="form-group">
+              <label for="itemPrice">Selling Price (USD $) *</label>
+              <input type="number" id="itemPrice" min="1" step="0.01" placeholder="e.g. 25.00" required />
+            </div>
+
+            <div class="form-group">
+              <label for="itemImageFile">Upload Photo *</label>
+              <input type="file" id="itemImageFile" accept="image/*" required />
+            </div>
+
+            <button type="submit" id="publishItemBtn" class="btn-gold" style="width: 100%;">Publish to Storefront</button>
+            <p id="sellerStatus" style="margin-top: 12px; font-size: 0.9rem; color: var(--gold-dark);"></p>
+          </form>
+
+          <!-- Customer Orders Overview -->
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+              <h2 class="brand-serif" style="font-size: 1.7rem; color: var(--gold-dark);">Recent Customer Orders</h2>
+              <button type="button" id="refreshOrdersBtn" class="btn-outline">Refresh</button>
+            </div>
+            <div id="ordersList" style="display: flex; flex-direction: column; gap: 12px;">
+              <p style="color: var(--text-muted);">Loading orders...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="./seller.js"></script>
+</body>
+</html>
