@@ -1,1 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORIAH — Shop Beyond Boundaries | Cape Town Personal Shopper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
 
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="nav-brand">
+        <span class="brand-serif" style="font-size: 1.75rem; font-weight: 700; color: #946621; letter-spacing: 0.08em;">ORIAH</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#shops">Cape Town Shops</a>
+        <a href="#informal">Informal Market Finds</a>
+        <a href="#order">Catalogue & Checkout</a>
+        <a href="#delivery">Bus Delivery</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="openSellerBtn" class="btn-outline" type="button">+ Seller Upload</button>
+        <a id="navWhatsappBtn" href="#" target="_blank" rel="noopener" class="btn-whatsapp">WhatsApp Us</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section with Custom ORIAH Gold SVG Crest -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-crest">
+        <svg viewBox="0 0 540 240" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ORIAH Shop beyond boundaries">
+          <defs>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#8F601C" />
+              <stop offset="32%" stop-color="#DFB76A" />
+              <stop offset="65%" stop-color="#B88435" />
+              <stop offset="100%" stop-color="#E8C784" />
+            </linearGradient>
+          </defs>
+          <!-- Shopping bag handles & top outline -->
+          <path d="M115 76 C115 32, 182 32, 182 76" fill="none" stroke="url(#goldGrad)" stroke-width="5" />
+          <path d="M126 76 C126 44, 171 44, 171 76" fill="none" stroke="url(#goldGrad)" stroke-width="3" />
+          <path d="M88 76 L208 76 L216 95 L206 95 L202 82 L96 82 L80 132 L74 132 Z" fill="url(#goldGrad)" />
+          <!-- ORIAH Typography -->
+          <text x="82" y="162" font-family="Cormorant Garamond, Georgia, serif" font-size="112" font-weight="700" fill="url(#goldGrad)" letter-spacing="4">ORIAH</text>
+          <!-- Swoosh across O -->
+          <path d="M35 156 Q128 96 226 156 Q315 204 422 174 Q312 194 224 146 Q126 84 35 156 Z" fill="url(#goldGrad)" />
+          <!-- Divider + 4-point star -->
+          <line x1="65" y1="192" x2="256" y2="192" stroke="url(#goldGrad)" stroke-width="1.8" />
+          <polygon points="270,181 274,189 282,192 274,195 270,203 266,195 258,192 266,189" fill="url(#goldGrad)" />
+          <line x1="284" y1="192" x2="475" y2="192" stroke="url(#goldGrad)" stroke-width="1.8" />
+          <!-- Tagline -->
+          <text x="270" y="226" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="30" fill="#8F601C">Shop beyond boundaries.</text>
+        </svg>
+      </div>
+
+      <p class="subtitle">
+        Your personal shopper in Cape Town. Browse major malls and local informal markets, share your catalogues, pay transparently, and track cross-border bus parcel deliveries.
+      </p>
+
+      <div class="hero-badges">
+        <span class="badge">Shopping Fee: 10% (Min $10)</span>
+        <span class="badge">Bus Delivery: $15 Small–Medium Parcels</span>
+        <span class="badge">Cape Town Malls & Informal Markets</span>
+      </div>
+
+      <div class="hero-cta">
+        <a href="#order" class="btn-gold">Share Catalogue & Calculate Total</a>
+        <a href="#informal" class="btn-outline">Browse Informal Market Finds</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cape Town Retail Directory -->
+  <section id="shops" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="brand-serif">Cape Town Retail Directory</h2>
+        <p>Browse official Cape Town store catalogues, copy product links, and click any store below to add it to your shopping list.</p>
+      </div>
+      <div id="storesGrid" class="grid-4"></div>
+    </div>
+  </section>
+
+  <!-- Informal Shops & Market Finds -->
+  <section id="informal" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="brand-serif">Cape Town Informal Market Finds</h2>
+        <p>Curated items sourced directly from Cape Town's vibrant informal markets and local traders—updated live by ORIAH.</p>
+      </div>
+      <div id="informalGrid" class="grid-3">
+        <p style="color: var(--text-muted);">Loading informal shop treasures...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catalogue Sharing, Fee Calculator & Payment Checkout -->
+  <section id="order" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="brand-serif">Share Catalogue & Calculate Fees</h2>
+        <p>Paste links from any Cape Town shop or attach your catalogue details. Fees calculate automatically in real time.</p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Order Form -->
+        <form id="orderForm" class="card">
+          <h3 class="brand-serif" style="font-size: 1.6rem; color: var(--gold-dark); margin-bottom: 14px;">1. Your Shopping Request</h3>
+
+          <div class="form-group">
+            <label for="customerName">Full Name *</label>
+            <input type="text" id="customerName" placeholder="e.g. Tariro Moyo" required />
+          </div>
+
+          <div class="form-group">
+            <label for="customerWhatsapp">Your WhatsApp Number *</label>
+            <input type="tel" id="customerWhatsapp" placeholder="e.g. +263 77 123 4567" required />
+          </div>
+
+          <div class="form-group">
+            <label for="catalogueLink">Catalogue / Store Link (Optional)</label>
+            <input type="url" id="catalogueLink" placeholder="https://www.woolworths.co.za/..." />
+          </div>
+
+          <div class="form-group">
+            <label for="itemsSummary">Items, Sizes, Colors & Store Names *</label>
+            <textarea id="itemsSummary" rows="4" placeholder="e.g. 1x Woolworths Trench Coat (Size M, Beige) - $65&#10;2x Zara Perfume Set - $45" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="goodsTotal">Estimated Total Cost of Goods (USD $) *</label>
+            <input type="number" id="goodsTotal" min="1" step="0.01" placeholder="e.g. 110.00" required />
+          </div>
+
+          <!-- Live Fee Breakdown -->
+          <div class="fee-summary">
+            <div class="fee-row">
+              <span>Goods Subtotal</span>
+              <span id="displayGoods">$0.00</span>
+            </div>
+            <div class="fee-row">
+              <span>Personal Shopping Fee (10% or $10 min)</span>
+              <span id="displayShoppingFee">$0.00</span>
+            </div>
+            <div class="fee-row">
+              <span>Bus Transportation (Small–Medium Package)</span>
+              <span id="displayBusFee">$0.00</span>
+            </div>
+            <div class="fee-row">
+              <span>Total Payable (USD)</span>
+              <span id="displayGrandTotal">$0.00</span>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button type="submit" class="btn-gold" style="flex: 1;">Submit Order & Get Reference ID</button>
+            <button type="button" id="sendOrderWhatsappBtn" class="btn-whatsapp">Send List on WhatsApp</button>
+          </div>
+
+          <div id="orderReceipt" class="order-receipt hidden"></div>
+        </form>
+
+        <!-- Payment Methods & Bus Delivery Confirmation -->
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+          <div class="card">
+            <h3 class="brand-serif" style="font-size: 1.6rem; color: var(--gold-dark); margin-bottom: 10px;">2. Payment Options</h3>
+            <p>Once your order is saved, complete payment via any option below and share proof of payment on WhatsApp to dispatch your personal shopper:</p>
+            <ul style="padding-left: 18px; color: var(--text-espresso); font-size: 0.94rem; display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
+              <li><strong>EcoCash / InnBucks (USD):</strong> Request instant merchant details via WhatsApp</li>
+              <li><strong>South African EFT / FNB / Capitec:</strong> Instant Rand/USD conversion at daily rate</li>
+              <li><strong>Mukuru / WorldRemit / Western Union:</strong> Cash pickup in Cape Town CBD</li>
+            </ul>
+            <a id="paymentWhatsappBtn" href="#" target="_blank" rel="noopener" class="btn-outline">Request Payment Details on WhatsApp</a>
+          </div>
+
+          <form id="deliveryForm" class="card">
+            <h3 id="delivery" class="brand-serif" style="font-size: 1.6rem; color: var(--gold-dark); margin-bottom: 10px;">3. Confirm Bus Delivery</h3>
+            <p>Enter your Order Reference ID and cross-border bus waybill/receipt details once your parcel is booked or collected.</p>
+
+            <div class="form-group">
+              <label for="orderIdInput">Order Reference ID *</label>
+              <input type="text" id="orderIdInput" placeholder="Paste Order UUID from receipt" required />
+            </div>
+
+            <div class="form-group">
+              <label for="busOperator">Bus Operator *</label>
+              <select id="busOperator" required>
+                <option value="">Select bus carrier...</option>
+                <option value="Intercape">Intercape</option>
+                <option value="Eagle Liner">Eagle Liner</option>
+                <option value="Tamuka Coaches">Tamuka Coaches</option>
+                <option value="Munorurama">Munorurama</option>
+                <option value="Greyhound">Greyhound</option>
+                <option value="Other Bus Carrier">Other Bus Carrier</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="waybillNumber">Waybill / Parcel Ticket Number *</label>
+              <input type="text" id="waybillNumber" placeholder="e.g. WB-849201" required />
+            </div>
+
+            <button type="submit" class="btn-gold">Confirm Bus Delivery</button>
+            <div id="deliveryReceipt" class="order-receipt hidden"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seller Mode Modal for Uploading Informal Shop Items -->
+  <div id="sellerModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="brand-serif" style="font-size: 1.65rem; color: var(--gold-dark);">Add Informal Shop Item</h3>
+        <button id="closeSellerBtn" type="button" class="btn-outline" style="padding: 5px 12px;">✕</button>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
+        Upload photos of items found in Cape Town's informal shops so customers can browse and order them live.
+      </p>
+
+      <form id="sellerForm">
+        <div class="form-group">
+          <label for="sellerPin">Seller PIN *</label>
+          <input type="password" id="sellerPin" placeholder="Enter your secret PIN" required />
+        </div>
+
+        <div class="form-group">
+          <label for="itemTitle">Item Name *</label>
+          <input type="text" id="itemTitle" placeholder="e.g. Handcrafted Leather Crossbody Bag" required />
+        </div>
+
+        <div class="form-group">
+          <label for="marketLocation">Cape Town Market / Area *</label>
+          <input type="text" id="marketLocation" placeholder="e.g. Greenmarket Square / Wynberg / Bellville" required />
+        </div>
+
+        <div class="form-group">
+          <label for="itemPrice">Selling Price (USD $) *</label>
+          <input type="number" id="itemPrice" min="1" step="0.01" placeholder="e.g. 25.00" required />
+        </div>
+
+        <div class="form-group">
+          <label for="itemImageFile">Upload Photo from Phone/PC *</label>
+          <input type="file" id="itemImageFile" accept="image/*" required />
+        </div>
+
+        <button type="submit" id="publishItemBtn" class="btn-gold" style="width: 100%;">Publish to Storefront</button>
+        <p id="sellerStatus" style="margin-top: 12px; font-size: 0.9rem; color: var(--gold-dark);"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp Enquiry Button -->
+  <a id="floatingWaBtn" href="#" target="_blank" rel="noopener" class="btn-whatsapp floating-wa">
+    💬 Chat on WhatsApp
+  </a>
+
+  <footer>
+    <div class="container">
+      <div class="brand-serif" style="font-size: 2rem; font-weight: 700; color: #E6C37E; letter-spacing: 0.1em;">ORIAH</div>
+      <p style="font-style: italic; color: #DFB86B;">Shop beyond boundaries.</p>
+      <p>Cape Town Personal Shopping • Catalogue Sourcing • Cross-Border Bus Parcel Dispatch</p>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
