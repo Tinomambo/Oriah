@@ -130,7 +130,26 @@ app.patch('/api/orders/:id/confirm-delivery', async (req, res) => {
   if (!data || data.length === 0) return res.status(404).json({ error: 'Order reference not found.' });
   res.json(data[0]);
 });
+// Dedicated Seller Dashboard page (not linked on customer storefront)
+app.get('/seller', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'seller.html'));
+});
 
+// Seller Dashboard: Fetch all orders (protected by SELLER_PIN)
+app.get('/api/seller/orders', async (req, res) => {
+  const pin = String(req.headers['x-seller-pin'] || '');
+  if (!pin || pin !== process.env.SELLER_PIN) {
+    return res.status(401).json({ error: 'Invalid Seller PIN' });
+  }
+
+  const { data, error } = await supabase
+    .from('shopper_orders')
+    .select('*')
+    .order('reference_no', { ascending: false });
+
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data);
+});
 const PORT = process.env.PORT || 3000;
 const HOST = '0.0.0.0';
 
