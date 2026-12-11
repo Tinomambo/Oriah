@@ -169,7 +169,7 @@ window.addInformalItemToOrder = function (title, price) {
   document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
 };
 
-// 4. Handle Order Submission & WhatsApp Summary
+// 4. Handle Order Submission & Short Reference Number
 async function handleOrderSubmit(e) {
   e.preventDefault();
   const receiptBox = document.getElementById('orderReceipt');
@@ -197,11 +197,12 @@ async function handleOrderSubmit(e) {
       return;
     }
 
-    document.getElementById('orderIdInput').value = data.id;
+    const refNumber = data.reference_no || data.id;
+    document.getElementById('orderIdInput').value = refNumber;
 
     const waSummary = [
       `Hello ORIAH! I have placed a personal shopping order:`,
-      `• Order ID: ${data.id}`,
+      `• Order Ref #: ${refNumber}`,
       `• Name: ${data.customer_name}`,
       `• Items: ${data.items_summary}`,
       data.catalogue_link ? `• Catalogue: ${data.catalogue_link}` : null,
@@ -213,7 +214,7 @@ async function handleOrderSubmit(e) {
 
     receiptBox.innerHTML = `
       <strong>Order Created!</strong><br/>
-      <strong>Order Reference ID:</strong> <code>${data.id}</code> (Save this to confirm bus delivery)<br/>
+      <strong>Order Reference #:</strong> <code>${refNumber}</code> (Save this to confirm bus delivery)<br/>
       <strong>Grand Total:</strong> $${Number(data.grand_total).toFixed(2)} USD<br/><br/>
       <a href="${buildWhatsAppUrl(waSummary)}" target="_blank" rel="noopener" class="btn-whatsapp">Send Order & Proof of Payment on WhatsApp</a>
     `;
@@ -266,10 +267,11 @@ async function handleDeliveryConfirm(e) {
       return;
     }
 
-    const msg = `Hi ORIAH! Confirming bus delivery for Order ${data.id} via ${data.bus_operator} (Waybill: ${data.waybill_number}).`;
+    const refNumber = data.reference_no || data.id;
+    const msg = `Hi ORIAH! Confirming bus delivery for Order #${refNumber} via ${data.bus_operator} (Waybill: ${data.waybill_number}).`;
     box.innerHTML = `
       <strong>Bus Delivery Confirmed!</strong><br/>
-      Carrier: <strong>${data.bus_operator}</strong> | Waybill: <strong>${data.waybill_number}</strong><br/><br/>
+      Order <strong>#${refNumber}</strong> | Carrier: <strong>${data.bus_operator}</strong> | Waybill: <strong>${data.waybill_number}</strong><br/><br/>
       <a href="${buildWhatsAppUrl(msg)}" target="_blank" rel="noopener" class="btn-whatsapp">Notify ORIAH on WhatsApp</a>
     `;
   } catch (err) {
