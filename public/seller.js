@@ -1,6 +1,45 @@
 let verifiedPin = '';
 let supabaseBrowserClient = null;
 
+function isSafeHttpUrl(rawUrl) {
+  try {
+    const parsed = new URL(String(rawUrl || '').trim());
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+function renderOrderLinks(catalogueLinkText) {
+  if (!catalogueLinkText) return '';
+
+  const lines = String(catalogueLinkText)
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  if (lines.length === 0) return '';
+
+  const linkItems = lines.map((line, index) => {
+    if (isSafeHttpUrl(line)) {
+      const safeHref = line.replace(/"/g, '&quot;');
+      return `
+        <a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="btn-outline" style="padding: 6px 10px; font-size: 0.82rem; word-break: break-all;">
+          🔗 Open Cart Link ${lines.length > 1 ? index + 1 : ''}: ${line}
+        </a>
+      `;
+    }
+    return `<span style="font-size: 0.85rem; word-break: break-all;">${line}</span>`;
+  });
+
+  return `
+    <div style="margin: 8px 0; display: flex; flex-direction: column; gap: 6px;">
+      <strong style="font-size: 0.85rem;">Customer Cart Links:</strong>
+      ${linkItems.join('')}
+    </div>
+  `;
+}
+
 async function initSupabaseClient() {
   try {
     const res = await fetch('/api/config');
@@ -33,20 +72,30 @@ async function fetchSellerOrders() {
       return;
     }
 
-    container.innerHTML = data.map((order) => `
-      <div style="padding: 14px; border: 1px solid var(--border-gold); border-radius: 10px; background: var(--bg-champagne);">
-        <div style="display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
-          <strong>Ref #${order.reference_no || order.id} — ${order.customer_name}</strong>
-          <strong style="color: var(--gold-dark);">$${Number(order.grand_total).toFixed(2)}</strong>
+    container.innerHTML = data.map((order) => {
+      const cleanWa = String(order.customer_whatsapp || '').replace(/[^\d]/g, '');
+      const waChatBtn = cleanWa
+        ? `<a href="https://wa.me/${cleanWa}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp" style="padding: 5px 10px; font-size: 0.8rem;">Chat Customer</a>`
+        : '';
+
+      return `
+        <div style="padding: 14px; border: 1px solid var(--border-gold); border-radius: 10px; background: var(--bg-champagne);">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+            <strong>Ref #${order.reference_no || order.id} — ${order.customer_name}</strong>
+            <strong style="color: var(--gold-dark);">$${Number(order.grand_total).toFixed(2)}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+            <span style="font-size: 0.88rem; color: var(--text-muted);">WhatsApp: ${order.customer_whatsapp}</span>
+            ${waChatBtn}
+          </div>
+          <div style="font-size: 0.9rem; white-space: pre-line; margin-bottom: 6px;">${order.items_summary}</div>
+          ${renderOrderLinks(order.catalogue_link)}
+          <div style="font-size: 0.85rem; margin-top: 6px;">
+            <strong>Delivery:</strong> ${order.delivery_confirmed ? `${order.bus_operator} (Waybill: ${order.waybill_number})` : 'Pending confirmation'}
+          </div>
         </div>
-        <div style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 6px;">WhatsApp: ${order.customer_whatsapp}</div>
-        <div style="font-size: 0.9rem; white-space: pre-line; margin-bottom: 6px;">${order.items_summary}</div>
-        ${order.catalogue_link ? `<div style="font-size: 0.85rem; word-break: break-all; margin-bottom: 6px;"><strong>Links:</strong><br/>${order.catalogue_link.replace(/\n/g, '<br/>')}</div>` : ''}
-        <div style="font-size: 0.85rem;">
-          <strong>Delivery:</strong> ${order.delivery_confirmed ? `${order.bus_operator} (Waybill: ${order.waybill_number})` : 'Pending confirmation'}
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   } catch (err) {
     container.innerHTML = '<p style="color: #9e2a2b;">Network error loading orders.</p>';
   }
@@ -96,7 +145,7 @@ async function handleSellerUpload(e) {
   statusEl.textContent = 'Uploading photo...';
 
   try {
-    const fileExt = file.name.split('.').pop();
+    const fileExt = file.name.split('.').pop() || 'jpg';
     const filePath = `items/${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
 
     const { error: uploadError } = await supabaseBrowserClient
