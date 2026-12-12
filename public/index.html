@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -25,7 +24,6 @@
         <a href="#delivery">Bus Delivery</a>
       </nav>
       <div class="nav-actions">
-       
         <a id="navWhatsappBtn" href="#" target="_blank" rel="noopener" class="btn-whatsapp">WhatsApp Us</a>
       </div>
     </div>
@@ -68,7 +66,7 @@
       <div class="hero-badges">
         <span class="badge">Shopping Fee: 10% (Min $10)</span>
         <span class="badge">Bus Delivery: $15 Small–Medium Parcels</span>
-        <span class="badge">Cape Town Malls & Informal Markets</span>
+        <span class="badge">USD ($) & ZAR (R) Supported</span>
       </div>
 
       <div class="hero-cta">
@@ -107,7 +105,7 @@
     <div class="container">
       <div class="section-header">
         <h2 class="brand-serif">Share Catalogue & Calculate Fees</h2>
-        <p>Paste links from any Cape Town shop or attach your catalogue details. Fees calculate automatically in real time.</p>
+        <p>Paste links from any Cape Town shop or attach your catalogue details. Fees calculate automatically in real time in USD and ZAR.</p>
       </div>
 
       <div class="grid-2">
@@ -143,27 +141,36 @@
           </div>
 
           <div class="form-group">
-            <label for="goodsTotal">Estimated Total Cost of Goods (USD $) *</label>
-            <input type="number" id="goodsTotal" min="1" step="0.01" placeholder="e.g. 110.00" required />
+            <label for="goodsTotal">Estimated Total Cost of Goods *</label>
+            <div style="display: flex; gap: 10px;">
+              <select id="orderCurrency" style="width: 125px; flex-shrink: 0;">
+                <option value="USD" selected>USD ($)</option>
+                <option value="ZAR">ZAR (R)</option>
+              </select>
+              <input type="number" id="goodsTotal" min="0.01" step="0.01" placeholder="e.g. 110.00" required />
+            </div>
+            <small id="rateHint" style="display: block; margin-top: 6px; color: var(--text-muted);">
+              Rate: 1 USD = R17.4839 ZAR
+            </small>
           </div>
 
-          <!-- Live Fee Breakdown -->
+          <!-- Live Fee Breakdown (USD & ZAR) -->
           <div class="fee-summary">
             <div class="fee-row">
               <span>Goods Subtotal</span>
-              <span id="displayGoods">$0.00</span>
+              <span id="displayGoods">$0.00 (R0.00)</span>
             </div>
             <div class="fee-row">
               <span>Personal Shopping Fee (10% or $10 min)</span>
-              <span id="displayShoppingFee">$0.00</span>
+              <span id="displayShoppingFee">$0.00 (R0.00)</span>
             </div>
             <div class="fee-row">
               <span>Bus Transportation (Small–Medium Package)</span>
-              <span id="displayBusFee">$0.00</span>
+              <span id="displayBusFee">$0.00 (R0.00)</span>
             </div>
             <div class="fee-row">
-              <span>Total Payable (USD)</span>
-              <span id="displayGrandTotal">$0.00</span>
+              <span>Total Payable (USD & ZAR)</span>
+              <span id="displayGrandTotal">$0.00 (R0.00)</span>
             </div>
           </div>
 
@@ -182,7 +189,7 @@
             <p>Once your order is saved, complete payment via any option below and share proof of payment on WhatsApp to dispatch your personal shopper:</p>
             <ul style="padding-left: 18px; color: var(--text-espresso); font-size: 0.94rem; display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
               <li><strong>EcoCash / InnBucks (USD):</strong> Request instant merchant details via WhatsApp</li>
-              <li><strong>South African EFT / FNB / Capitec:</strong> Instant Rand/USD conversion at daily rate</li>
+              <li><strong>South African EFT / FNB / Capitec (ZAR):</strong> Instant Rand/USD conversion at daily rate</li>
               <li><strong>Mukuru / WorldRemit / Western Union:</strong> Cash pickup in Cape Town CBD</li>
             </ul>
             <a id="paymentWhatsappBtn" href="#" target="_blank" rel="noopener" class="btn-outline">Request Payment Details on WhatsApp</a>
@@ -222,8 +229,6 @@
       </div>
     </div>
   </section>
-
- 
 
   <!-- Floating WhatsApp Enquiry Button -->
   <a id="floatingWaBtn" href="#" target="_blank" rel="noopener" class="btn-whatsapp floating-wa">
