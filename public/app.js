@@ -43,6 +43,48 @@ const CAPE_TOWN_STORES = [
     url: 'https://www.ackermans.co.za/'
   },
   {
+    name: 'PEP Stores',
+    category: 'Budget Clothing, Kids & Home Essentials',
+    location: 'Cape Town CBD / Canal Walk / Claremont',
+    url: 'https://www.pepstores.com/'
+  },
+  {
+    name: 'AYANA',
+    category: 'Curated Women’s Fashion & Sets',
+    location: 'Cape Town',
+    url: 'https://ayana.co.za/'
+  },
+  {
+    name: 'Lovisa South Africa',
+    category: 'Jewellery & Hair Accessories',
+    location: 'V&A Waterfront / Canal Walk / Cavendish',
+    url: 'https://www.lovisajewellery.co.za/'
+  },
+  {
+    name: 'MIMIQ',
+    category: 'Women’s Fashion & Boutique Apparel',
+    location: 'Cape Town',
+    url: 'https://mimiq.co.za/shop/'
+  },
+  {
+    name: 'Sheet Street',
+    category: 'Bedding, Curtains & Home Décor',
+    location: 'Canal Walk / Cape Gate / Parow',
+    url: 'https://www.sheetstreet.com/'
+  },
+  {
+    name: 'The Body Shop South Africa',
+    category: 'Skincare, Body Butters & Fragrances',
+    location: 'V&A Waterfront / Canal Walk / Cavendish',
+    url: 'https://www.thebodyshop.co.za/'
+  },
+  {
+    name: 'Typo',
+    category: 'Stationery, Gifts & Travel Accessories',
+    location: 'V&A Waterfront / Canal Walk / Cavendish',
+    url: 'https://cottonon.com/ZA/typo/'
+  },
+  {
     name: 'Bash (Foschini / Markham / Sportscene)',
     category: 'Streetwear, Sneakers & Lifestyle',
     location: 'Canal Walk / Tyger Valley',
