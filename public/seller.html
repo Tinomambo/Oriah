@@ -29,7 +29,7 @@
       <!-- Seller PIN Gate -->
       <div id="pinGate" class="card" style="max-width: 440px; margin: 0 auto 32px;">
         <h2 class="brand-serif" style="font-size: 1.8rem; color: var(--gold-dark); margin-bottom: 8px;">Seller Sign In</h2>
-        <p>Enter your Seller PIN to unlock informal market uploads and view customer orders.</p>
+        <p>Enter your Seller PIN to unlock informal market uploads, manage stock, and view customer orders.</p>
         <form id="pinForm">
           <div class="form-group">
             <label for="gatePinInput">Seller PIN *</label>
@@ -43,36 +43,52 @@
       <!-- Unlocked Seller Workspace -->
       <div id="sellerWorkspace" class="hidden">
         <div class="grid-2" style="align-items: start;">
-          <!-- Upload Informal Shop Item -->
-          <form id="sellerForm" class="card">
-            <h2 class="brand-serif" style="font-size: 1.7rem; color: var(--gold-dark); margin-bottom: 10px;">Upload Informal Market Item</h2>
-            <p>Publish items from Cape Town's informal markets directly to the customer storefront.</p>
+          <!-- Left Column: Upload & Manage Stock -->
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            <form id="sellerForm" class="card">
+              <h2 class="brand-serif" style="font-size: 1.7rem; color: var(--gold-dark); margin-bottom: 10px;">Upload Informal Market Item</h2>
+              <p>Publish items from Cape Town's informal markets directly to the customer storefront.</p>
 
-            <div class="form-group">
-              <label for="itemTitle">Item Name *</label>
-              <input type="text" id="itemTitle" placeholder="e.g. Handcrafted Leather Crossbody Bag" required />
+              <div class="form-group">
+                <label for="itemTitle">Item Name *</label>
+                <input type="text" id="itemTitle" placeholder="e.g. Handcrafted Leather Crossbody Bag" required />
+              </div>
+
+              <div class="form-group">
+                <label for="marketLocation">Cape Town Market / Area *</label>
+                <input type="text" id="marketLocation" placeholder="e.g. Greenmarket Square / Wynberg / Bellville" required />
+              </div>
+
+              <div class="form-group">
+                <label for="itemPrice">Selling Price (USD $) *</label>
+                <input type="number" id="itemPrice" min="0.01" step="0.01" placeholder="e.g. 25.00" required />
+              </div>
+
+              <div class="form-group">
+                <label for="itemImageFile">Upload Photo *</label>
+                <input type="file" id="itemImageFile" accept="image/*" required />
+              </div>
+
+              <button type="submit" id="publishItemBtn" class="btn-gold" style="width: 100%;">Publish to Storefront</button>
+              <p id="sellerStatus" style="margin-top: 12px; font-size: 0.9rem; color: var(--gold-dark);"></p>
+            </form>
+
+            <!-- Manage Uploaded Items -->
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+                <h2 class="brand-serif" style="font-size: 1.7rem; color: var(--gold-dark);">Uploaded Items (Manage Stock)</h2>
+                <button type="button" id="refreshProductsBtn" class="btn-outline">Refresh</button>
+              </div>
+              <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
+                Remove items from the storefront if they run out of stock.
+              </p>
+              <div id="sellerProductsList" style="display: flex; flex-direction: column; gap: 12px;">
+                <p style="color: var(--text-muted);">Loading uploaded items...</p>
+              </div>
             </div>
+          </div>
 
-            <div class="form-group">
-              <label for="marketLocation">Cape Town Market / Area *</label>
-              <input type="text" id="marketLocation" placeholder="e.g. Greenmarket Square / Wynberg / Bellville" required />
-            </div>
-
-            <div class="form-group">
-              <label for="itemPrice">Selling Price (USD $) *</label>
-              <input type="number" id="itemPrice" min="1" step="0.01" placeholder="e.g. 25.00" required />
-            </div>
-
-            <div class="form-group">
-              <label for="itemImageFile">Upload Photo *</label>
-              <input type="file" id="itemImageFile" accept="image/*" required />
-            </div>
-
-            <button type="submit" id="publishItemBtn" class="btn-gold" style="width: 100%;">Publish to Storefront</button>
-            <p id="sellerStatus" style="margin-top: 12px; font-size: 0.9rem; color: var(--gold-dark);"></p>
-          </form>
-
-          <!-- Customer Orders Overview -->
+          <!-- Right Column: Customer Orders Overview -->
           <div class="card">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
               <h2 class="brand-serif" style="font-size: 1.7rem; color: var(--gold-dark);">Recent Customer Orders</h2>
