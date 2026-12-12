@@ -3,10 +3,9 @@ let appConfig = {
   supabaseUrl: '',
   supabaseAnonKey: ''
 };
-let supabaseBrowserClient = null;
 
 const CAPE_TOWN_STORES = [
- {
+  {
     name: 'Woolworths SA',
     category: 'Fashion, Beauty & Pantry',
     location: 'V&A Waterfront / Canal Walk',
@@ -89,9 +88,13 @@ function updateWhatsAppLinks() {
   const defaultMsg = 'Hi ORIAH! I would like to enquire about personal shopping from Cape Town.';
   const payMsg = 'Hi ORIAH! Please share your payment details (EcoCash / EFT / Remittance) for my Cape Town personal shopping order.';
 
-  document.getElementById('navWhatsappBtn').href = buildWhatsAppUrl(defaultMsg);
-  document.getElementById('floatingWaBtn').href = buildWhatsAppUrl(defaultMsg);
-  document.getElementById('paymentWhatsappBtn').href = buildWhatsAppUrl(payMsg);
+  const navBtn = document.getElementById('navWhatsappBtn');
+  const floatBtn = document.getElementById('floatingWaBtn');
+  const payBtn = document.getElementById('paymentWhatsappBtn');
+
+  if (navBtn) navBtn.href = buildWhatsAppUrl(defaultMsg);
+  if (floatBtn) floatBtn.href = buildWhatsAppUrl(defaultMsg);
+  if (payBtn) payBtn.href = buildWhatsAppUrl(payMsg);
 }
 
 // Multiple Cart Links Helpers
@@ -196,9 +199,16 @@ async function loadInformalProducts() {
     const products = await res.json();
 
     if (!Array.isArray(products) || products.length === 0) {
+      const screenshotMsg =
+        'Hi ORIAH! I am sending screenshots of the items I would like you to shop for me in Cape Town.';
+      const waHref = buildWhatsAppUrl(screenshotMsg);
+
       grid.innerHTML = `
-        <div class="card" style="grid-column: 1 / -1; text-align: center;">
-          <p style="margin-bottom: 0;">No informal market items posted yet. Click <strong>+ Seller Upload</strong> in the top bar to add your first item!</p>
+        <div class="card" style="grid-column: 1 / -1; text-align: center; align-items: center; gap: 14px;">
+          <p style="margin-bottom: 0; max-width: 620px;">
+            No informal market items are listed right now. If you are finding it difficult to share links, feel free to send screenshots of what you want directly via WhatsApp!
+          </p>
+          <a href="${waHref}" target="_blank" rel="noopener" class="btn-whatsapp">Send Screenshots on WhatsApp</a>
         </div>
       `;
       return;
@@ -347,7 +357,6 @@ async function handleDeliveryConfirm(e) {
   }
 }
 
-
 // Initialize App
 async function init() {
   renderCapeTownStores();
@@ -356,12 +365,6 @@ async function init() {
   try {
     const cfgRes = await fetch('/api/config');
     appConfig = await cfgRes.json();
-    if (appConfig.supabaseUrl && appConfig.supabaseAnonKey && window.supabase) {
-      supabaseBrowserClient = window.supabase.createClient(
-        appConfig.supabaseUrl,
-        appConfig.supabaseAnonKey
-      );
-    }
   } catch (err) {
     console.warn('Using fallback config');
   }
@@ -374,14 +377,6 @@ async function init() {
   document.getElementById('orderForm').addEventListener('submit', handleOrderSubmit);
   document.getElementById('sendOrderWhatsappBtn').addEventListener('click', sendQuickWhatsAppOrder);
   document.getElementById('deliveryForm').addEventListener('submit', handleDeliveryConfirm);
-
-  document.getElementById('openSellerBtn').addEventListener('click', () => {
-    document.getElementById('sellerModal').classList.remove('hidden');
-  });
-  document.getElementById('closeSellerBtn').addEventListener('click', () => {
-    document.getElementById('sellerModal').classList.add('hidden');
-  });
-  document.getElementById('sellerForm').addEventListener('submit', handleSellerUpload);
 }
 
 init();
