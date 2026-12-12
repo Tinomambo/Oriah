@@ -1,7 +1,8 @@
 let appConfig = {
   whatsappNumber: '27710000000',
   supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseAnonKey: '',
+  zarPerUsd: 17.4839
 };
 
 const CAPE_TOWN_STORES = [
@@ -130,26 +131,46 @@ function getCartLinks() {
     .filter(Boolean);
 }
 
-// 1. Fee Calculator: 10% or $10 min shopping fee + $15 bus delivery fee
-function calculateFees(goodsAmount) {
-  const goods = Number(goodsAmount) || 0;
-  if (goods <= 0) {
-    return { goods: 0, shoppingFee: 0, busFee: 0, total: 0 };
+// Currency & Fee Helpers (USD & ZAR)
+function formatDualCurrency(usdAmount) {
+  const rate = Number(appConfig.zarPerUsd) || 17.4839;
+  const usd = Number(usdAmount) || 0;
+  const zar = usd * rate;
+  return `$${usd.toFixed(2)} (R${zar.toFixed(2)})`;
+}
+
+function getGoodsInUsd() {
+  const rawVal = parseFloat(document.getElementById('goodsTotal').value);
+  if (Number.isNaN(rawVal) || rawVal <= 0) return 0;
+
+  const currency = document.getElementById('orderCurrency')?.value || 'USD';
+  const rate = Number(appConfig.zarPerUsd) || 17.4839;
+  return currency === 'ZAR' ? rawVal / rate : rawVal;
+}
+
+function calculateFees(goodsUsd) {
+  if (!goodsUsd || goodsUsd <= 0) {
+    return { goodsUsd: 0, shoppingFeeUsd: 0, busFeeUsd: 0, totalUsd: 0 };
   }
-  const shoppingFee = Math.max(10, goods * 0.10);
-  const busFee = 15.00;
-  const total = goods + shoppingFee + busFee;
-  return { goods, shoppingFee, busFee, total };
+  const shoppingFeeUsd = Math.max(10, goodsUsd * 0.10);
+  const busFeeUsd = 15.00;
+  const totalUsd = goodsUsd + shoppingFeeUsd + busFeeUsd;
+  return { goodsUsd, shoppingFeeUsd, busFeeUsd, totalUsd };
 }
 
 function refreshFeeDisplay() {
-  const goodsInput = parseFloat(document.getElementById('goodsTotal').value);
-  const { goods, shoppingFee, busFee, total } = calculateFees(goodsInput);
+  const goodsUsd = getGoodsInUsd();
+  const { goodsUsd: g, shoppingFeeUsd: s, busFeeUsd: b, totalUsd: t } = calculateFees(goodsUsd);
 
-  document.getElementById('displayGoods').textContent = `$${goods.toFixed(2)}`;
-  document.getElementById('displayShoppingFee').textContent = `$${shoppingFee.toFixed(2)}`;
-  document.getElementById('displayBusFee').textContent = `$${busFee.toFixed(2)}`;
-  document.getElementById('displayGrandTotal').textContent = `$${total.toFixed(2)}`;
+  document.getElementById('displayGoods').textContent = formatDualCurrency(g);
+  document.getElementById('displayShoppingFee').textContent = formatDualCurrency(s);
+  document.getElementById('displayBusFee').textContent = formatDualCurrency(b);
+  document.getElementById('displayGrandTotal').textContent = formatDualCurrency(t);
+
+  const hint = document.getElementById('rateHint');
+  if (hint) {
+    hint.textContent = `Rate: 1 USD = R${Number(appConfig.zarPerUsd || 17.4839).toFixed(4)} ZAR`;
+  }
 }
 
 // 2. Render Cape Town Retail Stores
@@ -220,7 +241,7 @@ async function loadInformalProducts() {
         <div class="product-body">
           <span class="store-tag">${item.market_location}</span>
           <h3>${item.title}</h3>
-          <div class="product-price">$${Number(item.price_usd).toFixed(2)} USD</div>
+          <div class="product-price">${formatDualCurrency(Number(item.price_usd))}</div>
           <button type="button" class="btn-gold" onclick="addInformalItemToOrder('${item.title.replace(/'/g, "\\'")}', ${Number(item.price_usd)})">
             Order This Item
           </button>
@@ -232,16 +253,20 @@ async function loadInformalProducts() {
   }
 }
 
-window.addInformalItemToOrder = function (title, price) {
+window.addInformalItemToOrder = function (title, priceUsd) {
   const itemsBox = document.getElementById('itemsSummary');
   const goodsInput = document.getElementById('goodsTotal');
+  const currency = document.getElementById('orderCurrency')?.value || 'USD';
+  const rate = Number(appConfig.zarPerUsd) || 17.4839;
+
+  const addedAmount = currency === 'ZAR' ? priceUsd * rate : priceUsd;
   const currentTotal = parseFloat(goodsInput.value) || 0;
 
   itemsBox.value = itemsBox.value
-    ? `${itemsBox.value}\n- [Informal Market] ${title} ($${price.toFixed(2)})`
-    : `- [Informal Market] ${title} ($${price.toFixed(2)})`;
+    ? `${itemsBox.value}\n- [Informal Market] ${title} ($${priceUsd.toFixed(2)})`
+    : `- [Informal Market] ${title} ($${priceUsd.toFixed(2)})`;
 
-  goodsInput.value = (currentTotal + price).toFixed(2);
+  goodsInput.value = (currentTotal + addedAmount).toFixed(2);
   refreshFeeDisplay();
   document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
 };
@@ -254,12 +279,14 @@ async function handleOrderSubmit(e) {
   receiptBox.textContent = 'Saving your ORIAH shopping order...';
 
   const links = getCartLinks();
+  const currency = document.getElementById('orderCurrency')?.value || 'USD';
   const payload = {
     customer_name: document.getElementById('customerName').value,
     customer_whatsapp: document.getElementById('customerWhatsapp').value,
     catalogue_link: links.join('\n'),
     items_summary: document.getElementById('itemsSummary').value,
-    goods_total: parseFloat(document.getElementById('goodsTotal').value)
+    goods_total: parseFloat(document.getElementById('goodsTotal').value),
+    currency
   };
 
   try {
@@ -276,6 +303,8 @@ async function handleOrderSubmit(e) {
     }
 
     const refNumber = data.reference_no || data.id;
+    const totalUsd = Number(data.grand_total_usd ?? getGoodsInUsd());
+    const dualTotalText = formatDualCurrency(totalUsd);
     document.getElementById('orderIdInput').value = refNumber;
 
     const waSummary = [
@@ -284,16 +313,14 @@ async function handleOrderSubmit(e) {
       `• Name: ${data.customer_name}`,
       `• Items: ${data.items_summary}`,
       links.length > 0 ? `• Cart Links:\n  ${links.join('\n  ')}` : null,
-      `• Goods Total: $${Number(data.goods_total).toFixed(2)}`,
-      `• Shopping Fee (10% / $10 min): $${Number(data.shopping_fee).toFixed(2)}`,
-      `• Bus Delivery: $${Number(data.bus_fee).toFixed(2)}`,
-      `• Grand Total: $${Number(data.grand_total).toFixed(2)}`
+      `• Currency: ${currency}`,
+      `• Grand Total: ${dualTotalText}`
     ].filter(Boolean).join('\n');
 
     receiptBox.innerHTML = `
       <strong>Order Created!</strong><br/>
       <strong>Order Reference #:</strong> <code>${refNumber}</code> (Save this to confirm bus delivery)<br/>
-      <strong>Grand Total:</strong> $${Number(data.grand_total).toFixed(2)} USD<br/><br/>
+      <strong>Grand Total:</strong> ${dualTotalText}<br/><br/>
       <a href="${buildWhatsAppUrl(waSummary)}" target="_blank" rel="noopener" class="btn-whatsapp">Send Order & Proof of Payment on WhatsApp</a>
     `;
   } catch (err) {
@@ -305,17 +332,17 @@ function sendQuickWhatsAppOrder() {
   const name = document.getElementById('customerName').value || 'Customer';
   const items = document.getElementById('itemsSummary').value || '(No items entered yet)';
   const links = getCartLinks();
-  const { goods, shoppingFee, busFee, total } = calculateFees(document.getElementById('goodsTotal').value);
+  const currency = document.getElementById('orderCurrency')?.value || 'USD';
+  const { totalUsd } = calculateFees(getGoodsInUsd());
+  const dualTotalText = formatDualCurrency(totalUsd);
 
   const msg = [
     `Hi ORIAH! I'd like to share my Cape Town shopping list:`,
     `• Name: ${name}`,
     `• Items: ${items}`,
     links.length > 0 ? `• Cart Links:\n  ${links.join('\n  ')}` : null,
-    `• Goods Total: $${goods.toFixed(2)}`,
-    `• Shopping Fee: $${shoppingFee.toFixed(2)}`,
-    `• Bus Delivery: $${busFee.toFixed(2)}`,
-    `• Estimated Total: $${total.toFixed(2)}`
+    `• Currency: ${currency}`,
+    `• Estimated Total: ${dualTotalText}`
   ].filter(Boolean).join('\n');
 
   window.open(buildWhatsAppUrl(msg), '_blank', 'noopener');
@@ -369,10 +396,12 @@ async function init() {
     console.warn('Using fallback config');
   }
 
+  refreshFeeDisplay();
   updateWhatsAppLinks();
   await loadInformalProducts();
 
   document.getElementById('addCartLinkBtn').addEventListener('click', () => addCartLinkField());
+  document.getElementById('orderCurrency').addEventListener('change', refreshFeeDisplay);
   document.getElementById('goodsTotal').addEventListener('input', refreshFeeDisplay);
   document.getElementById('orderForm').addEventListener('submit', handleOrderSubmit);
   document.getElementById('sendOrderWhatsappBtn').addEventListener('click', sendQuickWhatsAppOrder);
