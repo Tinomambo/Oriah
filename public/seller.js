@@ -52,6 +52,67 @@ async function initSupabaseClient() {
   }
 }
 
+async function fetchSellerProducts() {
+  const container = document.getElementById('sellerProductsList');
+  container.innerHTML = '<p style="color: var(--text-muted);">Loading uploaded items...</p>';
+
+  try {
+    const res = await fetch('/api/products');
+    const products = await res.json();
+
+    if (!Array.isArray(products) || products.length === 0) {
+      container.innerHTML = '<p style="color: var(--text-muted);">No items uploaded yet.</p>';
+      return;
+    }
+
+    container.innerHTML = products.map((item) => `
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--border-gold); border-radius: 10px; background: var(--bg-champagne);">
+        <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+          <img src="${item.image_url}" alt="${item.title}" style="width: 56px; height: 56px; object-fit: cover; border-radius: 8px; flex-shrink: 0;" />
+          <div style="min-width: 0;">
+            <strong style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.title}</strong>
+            <span style="font-size: 0.84rem; color: var(--text-muted); display: block;">${item.market_location}</span>
+            <strong style="font-size: 0.9rem; color: var(--gold-dark);">$${Number(item.price_usd).toFixed(2)} USD</strong>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn-outline"
+          style="border-color: #9e2a2b; color: #9e2a2b; padding: 6px 12px; font-size: 0.82rem; flex-shrink: 0;"
+          onclick="deleteUploadedProduct('${item.id}', '${item.title.replace(/'/g, "\\'")}')"
+        >
+          Delete
+        </button>
+      </div>
+    `).join('');
+  } catch (err) {
+    container.innerHTML = '<p style="color: #9e2a2b;">Unable to load uploaded items.</p>';
+  }
+}
+
+window.deleteUploadedProduct = async function (productId, title) {
+  if (!confirm(`Remove "${title}" from the storefront (out of stock)?`)) {
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/products/${encodeURIComponent(productId)}`, {
+      method: 'DELETE',
+      headers: { 'x-seller-pin': verifiedPin }
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.error || 'Could not delete item.');
+      return;
+    }
+
+    await fetchSellerProducts();
+  } catch (err) {
+    alert('Network error deleting item.');
+  }
+};
+
 async function fetchSellerOrders() {
   const container = document.getElementById('ordersList');
   container.innerHTML = '<p style="color: var(--text-muted);">Loading orders...</p>';
@@ -119,7 +180,7 @@ async function handlePinSubmit(e) {
   verifiedPin = pinInput;
   document.getElementById('pinGate').classList.add('hidden');
   document.getElementById('sellerWorkspace').classList.remove('hidden');
-  await fetchSellerOrders();
+  await Promise.all([fetchSellerOrders(), fetchSellerProducts()]);
 }
 
 async function handleSellerUpload(e) {
@@ -178,6 +239,7 @@ async function handleSellerUpload(e) {
 
     statusEl.textContent = 'Published live to customer storefront!';
     document.getElementById('sellerForm').reset();
+    await fetchSellerProducts();
   } catch (err) {
     statusEl.textContent = err.message;
   } finally {
@@ -189,3 +251,4 @@ initSupabaseClient();
 document.getElementById('pinForm').addEventListener('submit', handlePinSubmit);
 document.getElementById('sellerForm').addEventListener('submit', handleSellerUpload);
 document.getElementById('refreshOrdersBtn').addEventListener('click', fetchSellerOrders);
+document.getElementById('refreshProductsBtn').addEventListener('click', fetchSellerProducts);
