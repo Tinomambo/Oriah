@@ -94,7 +94,42 @@ app.post('/api/products', async (req, res) => {
   if (error) return res.status(500).json({ error: error.message });
   res.status(201).json(data[0]);
 });
+// Delete an informal shop item when out of stock (PIN protected)
+app.delete('/api/products/:id', async (req, res) => {
+  const pin = String(req.headers['x-seller-pin'] || '');
+  if (!pin || pin !== process.env.SELLER_PIN) {
+    return res.status(401).json({ error: 'Invalid Seller PIN' });
+  }
 
+  const { id } = req.params;
+  if (!id) {
+    return res.status(400).json({ error: 'Product ID is required.' });
+  }
+
+  // Fetch item first so we can also remove its image from Supabase Storage
+  const { data: existing } = await supabase
+    .from('informal_products')
+    .select('image_url')
+    .eq('id', id)
+    .single();
+
+  const { error } = await supabase
+    .from('informal_products')
+    .delete()
+    .eq('id', id);
+
+  if (error) return res.status(500).json({ error: error.message });
+
+  // Clean up image file from product-images bucket if present
+  if (existing && existing.image_url && existing.image_url.includes('/product-images/')) {
+    const storagePath = existing.image_url.split('/product-images/')[1];
+    if (storagePath) {
+      await supabase.storage.from('product-images').remove([decodeURIComponent(storagePath)]);
+    }
+  }
+
+  res.json({ deleted: true, id });
+});
 // 3. Submit customer order in USD or ZAR with automated ORIAH fee calculation
 // Shopping fee: 10% of goods total or minimum $10.00
 // Bus delivery fee: $15.00 for small-to-medium packages
