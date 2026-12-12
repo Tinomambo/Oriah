@@ -130,14 +130,17 @@ function buildWhatsAppUrl(message) {
 function updateWhatsAppLinks() {
   const defaultMsg = 'Hi ORIAH! I would like to enquire about personal shopping from Cape Town.';
   const payMsg = 'Hi ORIAH! Please share your payment details (EcoCash / EFT / Remittance) for my Cape Town personal shopping order.';
+  const screenshotMsg = 'Hi ORIAH! I am sending screenshots of the items I would like you to shop for me in Cape Town.';
 
   const navBtn = document.getElementById('navWhatsappBtn');
   const floatBtn = document.getElementById('floatingWaBtn');
   const payBtn = document.getElementById('paymentWhatsappBtn');
+  const screenshotBtn = document.getElementById('screenshotWhatsappBtn');
 
   if (navBtn) navBtn.href = buildWhatsAppUrl(defaultMsg);
   if (floatBtn) floatBtn.href = buildWhatsAppUrl(defaultMsg);
   if (payBtn) payBtn.href = buildWhatsAppUrl(payMsg);
+  if (screenshotBtn) screenshotBtn.href = buildWhatsAppUrl(screenshotMsg);
 }
 
 // Multiple Cart Links Helpers
@@ -215,7 +218,7 @@ function refreshFeeDisplay() {
   }
 }
 
-// 2. Render Cape Town Retail Stores
+// Render Cape Town Retail Stores
 function renderCapeTownStores() {
   const grid = document.getElementById('storesGrid');
   grid.innerHTML = CAPE_TOWN_STORES.map((store) => `
@@ -254,7 +257,7 @@ window.selectStoreForOrder = function (storeName, storeUrl) {
   itemsBox.focus();
 };
 
-// 3. Load & Render Informal Market Finds from Backend/Supabase
+// Load & Render Informal Market Finds from Backend/Supabase
 async function loadInformalProducts() {
   const grid = document.getElementById('informalGrid');
   try {
@@ -262,17 +265,10 @@ async function loadInformalProducts() {
     const products = await res.json();
 
     if (!Array.isArray(products) || products.length === 0) {
-      const screenshotMsg =
-        'Hi ORIAH! I am sending screenshots of the items I would like you to shop for me in Cape Town.';
-      const waHref = buildWhatsAppUrl(screenshotMsg);
-
       grid.innerHTML = `
-        <div class="card" style="grid-column: 1 / -1; text-align: center; align-items: center; gap: 14px;">
-          <p style="margin-bottom: 0; max-width: 620px;">
-            No informal market items are listed right now. If you are finding it difficult to share links, feel free to send screenshots of what you want directly via WhatsApp!
-          </p>
-          <a href="${waHref}" target="_blank" rel="noopener" class="btn-whatsapp">Send Screenshots on WhatsApp</a>
-        </div>
+        <p style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); margin-bottom: 0;">
+          No informal market items are posted right now—check back soon or browse the retail stores above.
+        </p>
       `;
       return;
     }
@@ -313,7 +309,7 @@ window.addInformalItemToOrder = function (title, priceUsd) {
   document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
 };
 
-// 4. Handle Order Submission & Short Reference Number
+// Handle Order Submission & Short Reference Number
 async function handleOrderSubmit(e) {
   e.preventDefault();
   const receiptBox = document.getElementById('orderReceipt');
@@ -390,7 +386,7 @@ function sendQuickWhatsAppOrder() {
   window.open(buildWhatsAppUrl(msg), '_blank', 'noopener');
 }
 
-// 5. Handle Bus Delivery Confirmation
+// Handle Bus Delivery Confirmation
 async function handleDeliveryConfirm(e) {
   e.preventDefault();
   const orderId = document.getElementById('orderIdInput').value.trim();
